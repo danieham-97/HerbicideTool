@@ -1,0 +1,31 @@
+# Kentucky Herbicide Tool
+
+Browse the University of Kentucky's 2027 AGR-6 postemergence corn efficacy table, search EPA herbicide registrations and compare products, and prepare a printable field mitigation worksheet for Kentucky.
+
+The information architecture follows [What's on Your Seed? v2](https://bzbradford.github.io/whats-on-your-seed-v2/), developed by Danielle Hamilton and Ben Bradford. The herbicide tool adapts its product-to-ingredient model, explicit source dates, distributor identities, comparison workflow and scheduled snapshot publishing. The seed-treatment records are outside the herbicide catalog.
+
+| Coverage | Source and update method |
+|---|---|
+| Corn efficacy | [University of Kentucky AGR-6](https://publications.mgcafe.uky.edu/agr-6), 2027 edition, printed p. 46. All 26 entries and 25 weed columns on this page. Additional crops and tables require transcription and verification against the guide. |
+| Federal herbicides and Kentucky special local needs | [EPA PPIS](https://www.epa.gov/ingredients-used-pesticide-products/ppis-download-product-information-data), including active and cancelled Section 3 records, Kentucky Section 24(c) records, alternate names, distributor products, ingredient codes and percentages where supplied, company, product category, sites and pests. The production workflow refreshes from the EPA archives weekly. |
+| Exact labels and federal product details | Links to [EPA PPLS](https://ordspub.epa.gov/ords/pesticides/f?p=PPLS:1) and the [EPA product and ingredient database directory](https://www.epa.gov/ingredients-used-pesticide-products/how-search-information-about-pesticide-ingredients-and-labels), including APPRIL. Approved label PDFs must be reviewed for applicability to an exact container and crop use. |
+| Kentucky registration | [Kentucky Department of Agriculture](https://www.kyagr.com/consumer/product-registration.html) and [NPIRS Kentucky public search](https://www.npirs.org/state/state_menu.aspx?state=KY). Federal records alone do not establish statewide registration, and NPIRS's public search has coverage and access limits. |
+| Kentucky PULA research and official bulletins | The scheduled build collects public Kentucky records from [EPA BLT's research API](https://www.epa.gov/endangered-species/advanced-resources-bulletins-live-two). Determine field overlap and obtain the official bulletin directly in [Bulletins Live! Two](https://www.epa.gov/endangered-species/bulletins-live-two-view-bulletins). |
+| Buffer and runoff/erosion | Review the exact label, applicable official bulletin and [EPA Mitigation Menu](https://www.epa.gov/pesticides/mitigation-menu). Record method-specific values and their sources in the worksheet. [FESTF Lens](https://lens.festf.org/MitigationTracker/ActiveIngredient?id=3) is a research reference. |
+
+A public PULA research record is never used to infer field overlap, application permission, buffer distance, or runoff points. Those require the correct product, location, application date and the governing source. Automating field determinations requires a named reviewer and validation against official bulletins.
+
+## Run locally
+
+Open `site/index.html` for the offline guide and worksheet. To serve the full catalog locally, run the commands below at the repository root. The downloaded JSON gzip can also be imported in the EPA products tab when using the offline HTML.
+
+```sh
+python3 scripts/refresh.py
+python3 scripts/refresh_blt.py
+gzip -n -f site/catalog.json
+python3 -m http.server --bind 127.0.0.1 --directory site 8000
+```
+
+## GitHub Pages
+
+Set the Pages publishing source to **GitHub Actions**. The Pages workflow runs on pushes to `main`, weekly, and on manual dispatch. A failed source fetch or schema validation stops publication, retaining the previous deployed site. The repository root redirects to the app for branch-based deployments; branch publishing does not run the refresh pipeline.
