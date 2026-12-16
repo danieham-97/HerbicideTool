@@ -127,7 +127,7 @@
 </article>
 </section>
 </main>
-<footer class="footer"><div class="wrap small">Guide search and worksheet entry work offline. Original publications, the live map and EPA tools require internet.</div></footer>
+<footer class="footer"><div class="wrap small">Guide search and worksheet entry work offline. Original publications, the live map and EPA tools require internet. <a href="Kentucky-Herbicide-Tool-Offline.html" id="offline-download" download>Download the offline tool</a></div></footer>
 <script>
 "use strict";
 const guidePdf = "https://publications.mgcafe.uky.edu/sites/publications.ca.uky.edu/files/agr6-2027-weed-control-recommendations-for-kentucky-grain-crops-ada.pdf";
@@ -352,9 +352,15 @@ get("pula-research").addEventListener("toggle",async () => {
   if (pulaSnapshot || !get("pula-research").open) return;
   get("pula-status").textContent = "Loading EPA snapshot…";
   try {
-    const result = await fetch("./pulas.json", {signal:AbortSignal.timeout(15000)});
-    if (!result.ok) throw new Error("EPA snapshot unavailable");
-    const payload = await result.json();
+    const embedded = get("offline-pulas");
+    let payload;
+    if (embedded) {
+      payload = JSON.parse(embedded.textContent);
+    } else {
+      const result = await fetch("./pulas.json", {signal:AbortSignal.timeout(15000)});
+      if (!result.ok) throw new Error("EPA snapshot unavailable");
+      payload = await result.json();
+    }
     if (payload.schema !== 1 || !Array.isArray(payload.records)) throw new Error("EPA snapshot unavailable");
     pulaSnapshot = payload;
     renderPulaResearch();
@@ -461,18 +467,25 @@ async function readCatalogFile(stream, compressed) {
 }
 async function loadCatalog() {
   if (catalog || catalogLoading) return;
-  if (location.protocol === "file:") {
+  const embedded = get("offline-catalog");
+  if (location.protocol === "file:" && !embedded) {
     get("catalog-status").textContent = "Open a downloaded EPA snapshot to search products offline.";
     return;
   }
   catalogLoading = true;
   try {
-    const response = await fetch("./catalog.json.gz", {signal:AbortSignal.timeout(15000)});
-    if (!response.ok) throw new Error("EPA catalog temporarily unavailable");
-    const payload = await readCatalogFile(response.body, true);
+    let payload;
+    if (embedded) {
+      const bytes = Uint8Array.from(atob(embedded.textContent),character=>character.charCodeAt(0));
+      payload = await readCatalogFile(new Blob([bytes]).stream(), true);
+    } else {
+      const response = await fetch("./catalog.json.gz", {signal:AbortSignal.timeout(15000)});
+      if (!response.ok) throw new Error("EPA catalog temporarily unavailable");
+      payload = await readCatalogFile(response.body, true);
+    }
     if (!catalog) {
       activateCatalog(payload);
-      get("catalog-download").hidden = false;
+      get("catalog-download").hidden = Boolean(embedded);
     }
   } catch {
     if (!catalog) get("catalog-status").textContent = "The EPA snapshot is unavailable. Use the EPA label search or open a downloaded snapshot.";
@@ -498,10 +511,24 @@ function productCard(record) {
   for (const [label,value] of fields) {
     if (value) details.append(node("p",label + " · " + value,"small"));
   }
+  if (record.labelFiles?.length) {
+    const labelList = node("details");
+    labelList.append(node("summary","EPA label files (" + record.labelFiles.length + ")"),
+      node("p","APPRIL lists these documents against the exact registration. Check the document type, date and scope before relying on it.","small muted"));
+    const items = node("ul");
+    for (const filename of record.labelFiles) {
+      if (!/^\d{6}-\d{5}-\d{8}\.pdf$/.test(filename)) continue;
+      const item = node("li");
+      item.append(officialLink(filename,"https://www3.epa.gov/pesticides/chem_search/ppls/" + filename));
+      items.append(item);
+    }
+    labelList.append(items);
+    details.append(labelList);
+  }
   card.append(details);
   const links = node("div",undefined,"actions small");
   const labelUrl = /^\d{1,6}-\d{1,5}$/.test(record.reg)
-    ? "https://ordspub.epa.gov/ords/pesticides/cswu/ppls/" + record.reg
+    ? "https://ordspub.epa.gov/ords/pesticides/f?p=PPLS:102:::NO::P102_REG_NUM:" + record.reg
     : "https://ordspub.epa.gov/ords/pesticides/f?p=PPLS:1";
   links.append(officialLink("EPA product and label records ↗", labelUrl));
   if (record.status === "Active" && record.section === "Section 3") {
@@ -553,7 +580,7 @@ function renderCatalog() {
   );
   const visible = matches.slice(0,resultLimit);
   const age = Date.now() - Date.parse(catalog.published + "T00:00:00Z");
-  const dated = "EPA snapshot " + catalog.published + (age > 15 * 86400000 ? " (older than two weeks)" : "");
+  const dated = "EPA PPIS " + catalog.published + (age > 15 * 86400000 ? " (older than two weeks)" : "") + (catalog.apprilPublished ? " · APPRIL " + catalog.apprilPublished.slice(0,10) : "");
   get("catalog-status").textContent = dated + " · " + (visible.length
     ? "Showing " + visible.length.toLocaleString() + " of " + matches.length.toLocaleString() + " matching registrations"
     : "No matching registrations");
@@ -577,6 +604,7 @@ get("catalog-upload").addEventListener("change",async event => {
   }
 });
 
+get("offline-download").hidden = location.protocol === "file:";
 route();
 renderGuide();
 syncField();

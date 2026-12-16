@@ -23,6 +23,12 @@ jobs:
           python3 scripts/refresh.py
           python3 scripts/refresh_blt.py
           gzip -n -f site/catalog.json
+          python3 scripts/offline.py
+      - name: Upload offline tool
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kentucky-Herbicide-Tool-Offline
+          path: site/Kentucky-Herbicide-Tool-Offline.html
       - name: Upload website
         uses: actions/upload-pages-artifact@v4
         with:

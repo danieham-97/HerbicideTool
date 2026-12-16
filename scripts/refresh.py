@@ -12,6 +12,8 @@ from urllib.request import urlopen
 from xml.etree import ElementTree
 from zipfile import ZipFile
 
+from appril import SOURCE as APPRIL_SOURCE, exact_label_files
+
 EPA_FILES = "https://www3.epa.gov/pesticides/PPISdata/"
 FILES = ("PPIS-XML.zip", "chemname.zip", "formula.zip", "form24c.zip")
 SOURCE = "https://www.epa.gov/ingredients-used-pesticide-products/ppis-download-product-information-data"
@@ -124,15 +126,22 @@ def main():
         national = formulation(directory / "formula.zip", "formula.txt", False, names)
         local = formulation(directory / "form24c.zip", "form24c.txt", True, names)
         revision, records = parse_archive(directory / "PPIS-XML.zip", national, local)
+        workbook = directory / "appril.xlsx"
+        if args.inputs is None:
+            with urlopen(APPRIL_SOURCE, timeout=100) as response, workbook.open("wb") as target:
+                shutil.copyfileobj(response, target)
+        appril_revision, labels = exact_label_files(workbook, {row["reg"] for row in records})
+        for row in records:
+            row["labelFiles"] = labels.get(row["reg"], [])
     content = {
         "schema": 1, "published": revision, "retrieved": datetime.now(timezone.utc).isoformat(),
-        "source": SOURCE, "records": records,
+        "source": SOURCE, "apprilPublished": appril_revision, "apprilSource": APPRIL_SOURCE, "records": records,
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     pending = args.output.with_suffix(".tmp")
     pending.write_text(json.dumps(content, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     pending.replace(args.output)
-    print(f"EPA PPIS {revision}: {len(records):,} herbicide registrations.")
+    print(f"EPA PPIS {revision}: {len(records):,} herbicide registrations. APPRIL: {len(labels):,} exact-registration label lists.")
 
 
 if __name__ == "__main__":
