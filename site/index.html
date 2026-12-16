@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kentucky Herbicide Tool</title>
+<style>
+:root{color-scheme:light;--green:#174434;--ink:#152920;--muted:#4d6157;--paper:#f5f6f0;--line:#d8e0d5;--sage:#e8efe3;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}h1,h2,h3,p{margin-top:0}h1{font:700 clamp(2.55rem,7vw,4.55rem)/1.02 Georgia,serif;letter-spacing:-.055em;margin-bottom:.6rem}h2{font:700 clamp(1.8rem,4vw,2.45rem)/1.12 Georgia,serif;letter-spacing:-.035em;margin-bottom:.55rem}h3{font-size:1.08rem;margin-bottom:.55rem}p{margin-bottom:1rem}a{color:var(--green);text-underline-offset:.18em}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid #987005;outline-offset:3px}[hidden]{display:none!important}.wrap{width:min(1120px,calc(100% - 40px));margin:auto}.mast{color:#fff;background:#163e30;border-bottom:5px solid #c2ce83}.mast .wrap{padding:42px 0 34px}.mast p{margin:0;color:#e6eee3}.mast .region{margin-bottom:12px;color:#dbe3a8;font-size:.77rem;text-transform:uppercase;letter-spacing:.13em;font-weight:750}.nav{background:white;border-bottom:1px solid var(--line)}.nav .wrap{display:flex;gap:28px}.nav a{display:block;padding:15px 0 12px;text-decoration:none;font-weight:750;border-bottom:3px solid transparent}.nav a[aria-current=page]{border-color:#2d694b}.intro{padding-top:30px;margin-bottom:18px}.intro p,.muted{color:var(--muted)}.intro p{margin-bottom:0}.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:22px;margin-bottom:18px}.filters{display:grid;grid-template-columns:1fr 1.5fr 1fr 1fr;gap:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.full{grid-column:1/-1}label{display:block;font-weight:700;font-size:.91rem}input,select,textarea{display:block;width:100%;margin-top:5px;padding:9px 11px;border:1px solid #84988b;border-radius:7px;background:#fff;color:var(--ink);font-weight:400;min-width:0}textarea{resize:vertical}.toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:18px 0 11px}.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.button{border:1px solid #afbeb1;border-radius:7px;padding:8px 13px;text-decoration:none;display:inline-block;background:#fff;color:var(--green);font-weight:750}.primary{background:var(--green);color:white;border-color:var(--green)}.small{font-size:.88rem}.tablebox{overflow-x:auto;background:white;border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:11px 14px;vertical-align:top;border-bottom:1px solid var(--line)}th{background:var(--sage);white-space:nowrap;font-size:.88rem}td{font-size:.94rem}tr:last-child td{border-bottom:0}td:first-child{font-weight:750}.score{display:inline-block;padding:2px 8px;border-radius:5px;background:var(--sage);white-space:nowrap;font-weight:750}.score.poor{background:#f2eee8}.score.fair{background:#f2edce}.source{white-space:nowrap}.source-date{display:block;white-space:nowrap;color:var(--muted);font-size:.82rem}.note{background:#eef1df;border-left:4px solid #a3aa62;border-radius:6px;padding:13px 16px;margin:15px 0}.note p:last-child{margin-bottom:0}details{padding:13px 0}summary{cursor:pointer;font-weight:750}details p{margin:8px 0}.field-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.field-layout>.panel{margin-bottom:0}.field-layout .panel p:last-child{margin-bottom:0}.field-layout .grid{margin-top:12px}.map-area{margin-top:12px}.map-area iframe{border:1px solid var(--line);border-radius:8px;width:100%;height:410px;background:#fff}.worksheet{margin-bottom:30px}.method{background:var(--sage);border-radius:8px;padding:12px;margin:15px 0}.method>p{margin:7px 0 0}.fieldreport{margin-top:20px}.fieldreport dl{display:grid;grid-template-columns:minmax(145px,1fr) 2fr;margin:0}.fieldreport dt,.fieldreport dd{border-top:1px solid var(--line);padding:8px 7px;margin:0;overflow-wrap:anywhere;white-space:pre-wrap}.fieldreport dt{font-weight:700}.empty{padding:18px;margin:0;background:white}.footer{border-top:1px solid var(--line);margin-top:28px;padding:17px 0 30px;color:var(--muted)}.print-only{display:none}
+@media(max-width:760px){.field-layout,.filters{grid-template-columns:1fr}.mast .wrap{padding:29px 0 24px}.panel{padding:16px}.grid{gap:10px}.wrap{width:calc(100% - 26px)}}
+@media(max-width:440px){.grid{grid-template-columns:1fr}.nav .wrap{gap:18px}.fieldreport dl{grid-template-columns:1fr}.fieldreport dd{border-top:0;padding-top:0}}
+@media print{body{background:white;font-size:10pt}.wrap{width:100%}.mast,.nav,.footer,.screen-only,.actions,.filters,details,#field-entry{display:none!important}.print-only{display:block}h2{font-size:18pt}.intro{padding:0;margin-bottom:8px}.tablebox{overflow:visible}td,th{padding:5px;font-size:9pt}thead{display:table-header-group}tr,.fieldreport dt,.fieldreport dd{break-inside:avoid}.panel{border:0;padding:0}.score{padding:0}a{color:black}.fieldreport{margin:0}.note{padding:8px;margin:8px 0}}
+
+.product-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr));gap:12px;margin-top:16px}
+.product-card{padding:17px;background:white;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
+.product-card h3{margin-bottom:3px}.product-card p{margin-bottom:8px}.product-card details{padding:5px 0}
+.product-tools{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+@media(max-width:650px){.product-tools{grid-template-columns:1fr}.nav .wrap{gap:12px}.nav a{font-size:.86rem}}
+@media print{.comparison-print #products > :not(#comparison){display:none}.product-tools{display:none}.product-card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap"><p class="region">Kentucky · Weed control</p><h1>Herbicide Tool</h1><p>Search corn efficacy ratings, look up EPA products, and prepare a field mitigation report.</p></div></header>
+<nav class="nav" aria-label="Tool sections"><div class="wrap"><a href="#guide" id="guide-link">Search the guide</a><a href="#products" id="products-link">EPA products</a><a href="#mitigation" id="mitigation-link">Field mitigation</a></div></nav>
+<main class="wrap">
+<section id="guide" aria-labelledby="guide-title">
+<div class="intro"><h2 id="guide-title">Postemergence weed control in corn</h2><p>Compare efficacy ratings by weed from the 2027 Kentucky guide.</p></div>
+<div class="panel filters" aria-label="Filter guide results">
+<label>Weed<select id="weed"></select></label><label>Product or active ingredient<input type="search" id="query" placeholder="e.g., Callisto, mesotrione, Interline"></label>
+<label>Entry type<select id="type"><option value="">All entries</option><option value="ingredient">Ingredient-name entries</option><option value="brand">Brand-name entries</option></select></label>
+<label>Guide efficacy<select id="rating"><option value="">All ratings</option><option>Excellent</option><option>Good</option><option>Fair</option><option>Poor</option><option>Insufficient data</option></select></label>
+</div>
+<div class="toolbar"><div id="count" role="status"></div><div class="actions"><button class="button" id="reset" type="button">Clear filters</button><button class="button primary" id="print-guide" type="button">Print guide results</button></div></div>
+<p class="print-only" id="print-filters"></p>
+<div class="tablebox" tabindex="0" role="region" aria-label="Guide results"><table id="results"><thead><tr><th scope="col">Guide entry</th><th scope="col">Active ingredient</th><th scope="col" id="weed-column">Palmer rating</th><th scope="col">Trait note</th><th scope="col">Rating source</th></tr></thead><tbody></tbody></table><p id="empty" class="empty" hidden>No entries match. Try another name or clear the filters.</p></div>
+<div class="note small"><p>Ratings compare relative weed response. A <strong>#</strong> marks a rating subject to the guide’s resistance caveat. Read the exact product label for crop, trait and use directions. Product examples under an ingredient entry share a search category only. Formulations, registrations and labels can differ.</p></div>
+<details><summary>Sources and pilot coverage</summary><p>This table covers the 26 herbicide entries and 25 weeds on printed page 46 of the 2027 Kentucky guide. Ratings marked ⁵ apply to large crabgrass and may be lower on smooth crabgrass. Ratings marked ⁶ may be lower for yellow foxtail. Guide scale: 9+ excellent, 8–9 good, 6–7 fair, 5 or below poor. Use the linked source for all rows and footnotes.</p><p><a href="https://publications.mgcafe.uky.edu/agr-6" target="_blank" rel="noopener noreferrer">University of Kentucky Extension · AGR-6 publication record</a> · <a href="https://cropprotectionnetwork.org/fungicide-efficacy-tool" target="_blank" rel="noopener noreferrer">CPN Fungicide Efficacy Tool</a> · <a href="https://cropprotectionnetwork.org/whats-on-your-seed-tool" target="_blank" rel="noopener noreferrer">What’s on Your Seed?</a></p></details>
+</section>
+<section id="products" aria-labelledby="products-title" hidden>
+<div class="intro"><h2 id="products-title">EPA herbicide products</h2><p>Search federal registrations and Kentucky special local needs records by trade name, active ingredient, EPA number, crop/site or weed.</p></div>
+<div class="panel">
+<div class="product-tools"><label>Search EPA records<input id="catalog-query" type="search" placeholder="e.g., mesotrione, Roundup, 100-1131"></label>
+<label>EPA source status<select id="catalog-filter"><option value="Active">Active registrations</option><option value="">Any status</option><option value="Cancelled">Cancelled registrations</option><option value="KY 24(c)">Kentucky special local needs</option></select></label></div>
+<div class="product-tools" style="margin-top:12px">
+<label>Active ingredient<select id="ingredient-filter"><option value="">All active ingredients</option></select></label>
+<label>Crop or EPA use site<input id="site-filter" type="search" placeholder="e.g., field corn"></label></div>
+<div class="actions small" style="margin-top:14px">
+<a href="https://ordspub.epa.gov/ords/pesticides/f?p=PPLS:1" target="_blank" rel="noopener noreferrer">EPA label search ↗</a>
+<a href="https://www.npirs.org/state/state_menu.aspx?state=KY" target="_blank" rel="noopener noreferrer">Kentucky registration search ↗</a>
+<a href="https://www.epa.gov/ingredients-used-pesticide-products/ppis-download-product-information-data" target="_blank" rel="noopener noreferrer">EPA catalog source ↗</a>
+<a id="catalog-download" href="catalog.json.gz" download hidden>Download snapshot</a></div>
+<details class="screen-only"><summary>Open a downloaded EPA snapshot</summary><label>Catalog JSON or gzip file<input id="catalog-upload" type="file" accept=".json,.gz,application/json,application/gzip"></label></details>
+</div>
+<p id="catalog-status" class="muted" role="status">Loading EPA snapshot…</p>
+<p class="note small">Federal records provide product metadata and historical status. Confirm Kentucky registration and read the label for the exact product. Crop/site and pest lists are separate fields in EPA’s catalog.</p>
+<section id="comparison" class="panel" aria-labelledby="compare-title" hidden>
+<div class="toolbar"><h3 id="compare-title">Product comparison</h3>
+<div class="actions"><button id="compare-print" type="button" class="button">Print comparison</button>
+<button id="compare-clear" type="button" class="button">Clear comparison</button></div></div>
+<p class="small muted" id="compare-source"></p>
+<div id="comparison-table" class="tablebox" tabindex="0" role="region" aria-label="Product comparison table"></div>
+</section>
+<div id="catalog-results" class="product-cards"></div>
+<div class="toolbar actions"><button id="catalog-next" class="button" type="button" hidden>Show 30 more</button></div>
+</section>
+
+<section id="mitigation" aria-labelledby="field-title" hidden>
+<div id="field-entry">
+<div class="intro"><h2 id="field-title">Field mitigation worksheet</h2><p>Check the intended treatment area in EPA’s map, then record the bulletin and label details for the exact product and application method.</p></div>
+<div class="note"><strong>Manual EPA lookup.</strong> This worksheet displays your entries. Open the live EPA map to determine PULA overlap and save the official bulletin separately.</div>
+<form id="field-form" class="worksheet">
+<div class="field-layout">
+<div class="panel">
+<h3>Field and product</h3>
+<div class="grid">
+<label>Field name or ID<input name="field" maxlength="100"></label>
+<label>Kentucky county<input name="county" maxlength="70"></label>
+<label class="full">Field address or coordinates<input name="location" maxlength="180"></label>
+<label>Application month<input type="month" name="month"></label>
+<label>Crop<input name="crop" value="Field corn" maxlength="70"></label>
+<label>Exact product name<input name="product" maxlength="110"></label>
+<label>EPA registration number<input name="registration" placeholder="From the product label" maxlength="35"></label>
+</div>
+<p class="small" style="margin-top:12px"><a href="https://ordspub.epa.gov/ords/pesticides/f?p=PPLS:1" target="_blank" rel="noopener noreferrer">Search EPA product labels ↗</a></p>
+</div>
+<div class="panel">
+<h3>EPA map and bulletin</h3>
+<p class="small">In Bulletins Live! Two, locate the full treatment area, select the application month and enter the product’s EPA registration number. Review all intersecting PULAs and save the bulletin from EPA.</p>
+<div class="actions"><a class="button primary" href="https://www.epa.gov/endangered-species/bulletins-live-two-view-bulletins" target="_blank" rel="noopener noreferrer">Open EPA map ↗</a><button class="button" type="button" id="show-map" aria-controls="map" aria-expanded="false">Load map here</button></div>
+<div id="map" class="map-area" hidden></div>
+<details class="screen-only" id="pula-research">
+<summary>Browse the EPA Kentucky PULA snapshot</summary>
+<p class="small">This EPA research view lists records tagged for Kentucky. Use the live map for field boundaries, the application month and the official bulletin.</p>
+<label>Filter by PULA, county, product or registration<input type="search" id="pula-query"></label>
+<p class="small muted" role="status" id="pula-status"></p><div id="pula-results"></div>
+</details>
+<div class="grid">
+<label>PULA finding<select name="pula"><option>Unverified</option><option>Overlap reported in EPA map</option><option>No overlap reported in EPA map</option></select></label>
+<label>Date checked<input type="date" name="checked"></label>
+<label class="full">PULA IDs, names or limitations<textarea name="pulaDetails" rows="2" maxlength="1200"></textarea></label>
+<label class="full">Bulletin reference or saved PDF filename<input name="bulletin" maxlength="220"></label>
+</div>
+<p class="small" style="margin-top:12px"><a href="https://www.epa.gov/endangered-species/bulletins-live-two-blt-tutorial" target="_blank" rel="noopener noreferrer">EPA map and bulletin tutorial ↗</a></p>
+</div>
+<div class="panel full">
+<h3>Downwind buffer and runoff/erosion</h3>
+<div class="method">
+<label for="method">Application method</label>
+<select id="method" name="method"><option value="">Choose ground or aerial</option><option value="ground">Ground</option><option value="aerial">Aerial</option></select>
+<p id="method-hint" class="small" aria-live="polite">Select a method to record its downwind buffer.</p>
+</div>
+<div id="method-inputs"></div>
+<div class="grid">
+<label>Runoff/erosion points required<input type="number" min="0" step="any" name="points" placeholder="Leave blank until sourced"></label>
+<label>Runoff/erosion points documented<input type="number" min="0" step="any" name="earned" placeholder="Leave blank until documented"></label>
+<label class="full">Exact product label version and runoff source<input name="labelSource" placeholder="Label date, page or URL and bulletin section" maxlength="240"></label>
+<label class="full">Runoff measures, relief or other restrictions<textarea name="notes" rows="3" maxlength="1600"></textarea></label>
+</div>
+<p class="small" style="margin-top:12px"><a href="https://www.epa.gov/pesticides/mitigation-menu" target="_blank" rel="noopener noreferrer">EPA Mitigation Menu ↗</a> · <a href="https://lens.festf.org/MitigationTracker/ActiveIngredient?id=3" target="_blank" rel="noopener noreferrer">FESTF Lens reference ↗</a></p>
+</div>
+</div>
+<div class="toolbar"><p class="muted small" style="margin:0">Entries are kept in this tab until reload. Print or save a PDF to keep a copy.</p><button class="button primary" type="submit">Print field report</button></div>
+</form>
+</div>
+<article class="panel fieldreport" id="field-report" aria-labelledby="report-title">
+<h2 id="report-title">Field mitigation report</h2><p class="small">Worksheet entries. Keep the exact product label and official EPA bulletin with this report.</p><dl id="report-content"></dl>
+</article>
+</section>
+</main>
+<footer class="footer"><div class="wrap small">Guide search and worksheet entry work offline. Original publications, the live map and EPA tools require internet.</div></footer>
+<script>
+"use strict";
+const guidePdf = "https://publications.mgcafe.uky.edu/sites/publications.ca.uky.edu/files/agr6-2027-weed-control-recommendations-for-kentucky-grain-crops-ada.pdf";
+const published = "Nov 20, 2026";
+const weeds = ["Barnyardgrass", "Broadleaf signalgrass", "Crabgrass", "Fall panicum", "Foxtail", "Seedling johnsongrass", "Rhizome johnsongrass", "Annual ryegrass", "Shattercane", "Yellow nutsedge", "Black nightshade", "Burcucumber", "Cocklebur", "Lambsquarters", "Marestail (horseweed)", "Morningglory", "Palmer amaranth", "Smooth pigweed", "Prickly sida", "Common ragweed", "Giant ragweed", "Sicklepod", "Smartweed", "Velvetleaf", "Waterhemp"];
+const rows = [
+  {"name": "Accent Q", "ingredients": "nicosulfuron", "scores": ["8", "8", "5", "7", "8", "9", "8", "7", "9", "5", "2", "7", "6", "5", "2", "6", "3", "8", "2", "2", "2", "4", "6", "5", "7"]},
+  {"name": "Acuron Flexi", "ingredients": "S-metolachlor + mesotrione + bicyclopyrone", "scores": ["6", "6", "7", "4", "5", "—", "—", "—", "—", "5", "8", "7", "8", "9", "7", "7", "7", "8", "6", "7", "8", "—", "8", "9", "8"]},
+  {"name": "Acuron GT", "ingredients": "S-metolachlor + mesotrione + bicyclopyrone + glyphosate", "trait": "Glyphosate-tolerant corn", "scores": ["9", "9", "9", "9", "9", "9", "9", "7", "9", "6", "8", "8", "9", "9", "7#", "7", "8#", "9", "7", "7", "8", "8", "8", "9", "8#"]},
+  {"name": "Armezon PRO / Impact Core", "ingredients": "topramezone + dimethenamid-P", "scores": ["7", "5", "8", "7", "7", "6", "0", "2", "6", "5", "9", "7", "8", "9", "6", "6", "8", "9", "7", "7", "7", "5", "7", "9", "9"]},
+  {"name": "Assure II", "ingredients": "quizalofop-P-ethyl", "trait": "Enlist corn", "scores": ["8", "8", "8", "9", "9", "9", "8", "7", "9", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0"]},
+  {"name": "Callisto", "ingredients": "mesotrione", "scores": ["6", "6", "65", "2", "3", "0", "0", "2", "0", "5", "8", "7", "8", "9", "6", "7", "7", "8", "5", "7", "8", "5", "8", "9", "8"]},
+  {"name": "Callisto Xtra", "ingredients": "mesotrione + atrazine", "scores": ["6", "6", "65", "2", "5", "0", "0", "2", "0", "5", "9", "7", "9", "9", "7", "8", "8", "9", "7", "8", "8", "6", "9", "9", "9"]},
+  {"name": "Capreno", "ingredients": "thiencarbazone-methyl + tembotrione", "scores": ["8", "7", "7", "8", "8", "8", "6", "—", "9", "5", "9", "7", "8", "9", "6", "6", "8", "9", "6", "8", "7", "6", "8", "9", "9"]},
+  {"name": "Dicamba", "ingredients": "dicamba", "examples": "Clarity, DiFlexx", "examplesPage": 46, "scores": ["0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "9", "7", "9", "9", "8", "9", "9", "9", "8", "9", "9", "7", "9", "8", "8"]},
+  {"name": "DiFlexx Duo", "ingredients": "dicamba + tembotrione", "scores": ["7", "7", "7", "2", "6", "7", "0", "3", "7", "4", "9", "8", "9", "9", "8", "9", "9", "9", "8", "9", "9", "9", "9", "9", "9"]},
+  {"name": "Enlist Duo", "ingredients": "2,4-D choline + glyphosate", "trait": "Enlist corn", "scores": ["9", "9", "9", "9", "9", "9+", "9", "7", "9", "6", "8", "8", "9", "9", "7", "8", "7", "9", "8", "9", "9", "8", "8", "8", "8"]},
+  {"name": "Glufosinate", "ingredients": "glufosinate", "trait": "Glufosinate-tolerant corn", "examples": "Cheetah, Forfeit, Interline, Noventa", "examplesPage": 57, "scores": ["7", "7", "7", "8", "96", "8", "5", "6", "7", "5", "8", "7", "9", "8", "8", "8", "7", "7", "8", "9", "8", "7", "9", "8", "8"]},
+  {"name": "Glyphosate", "ingredients": "glyphosate", "trait": "Glyphosate-tolerant corn", "examples": "Buccaneer Plus, Cornerstone Plus, Roundup PowerMAX 3", "examplesPage": 18, "scores": ["9", "9", "9", "9", "9", "9+", "9", "8", "9", "6", "8", "8", "9", "8", "7#", "7", "7#", "9", "7", "7", "8", "8", "8", "8", "7#"]},
+  {"name": "Halex GT", "ingredients": "S-metolachlor + glyphosate + mesotrione", "trait": "Glyphosate-tolerant corn", "scores": ["9", "9", "9", "9", "9", "9+", "9", "7", "9", "6", "8", "8", "9", "9", "7#", "7", "8#", "9", "7", "7", "8", "8", "8", "9", "8#"]},
+  {"name": "Impact / Armezon", "ingredients": "topramezone", "scores": ["8", "6", "7", "7", "7", "6", "0", "0", "6", "4", "9", "7", "8", "9", "6", "6", "8", "9", "7", "7", "7", "5", "7", "9", "9"]},
+  {"name": "Impact Z", "ingredients": "topramezone + atrazine", "scores": ["8", "6", "7", "7", "7", "6", "0", "0", "6", "4", "9", "7", "8", "9", "6", "6", "8", "9", "7", "7", "7", "5", "7", "9", "9"]},
+  {"name": "Katagon", "ingredients": "nicosulfuron + tolpyralate", "scores": ["7", "6", "75", "6", "7", "6", "5", "—", "8", "4", "6", "—", "6", "8", "6", "6", "8", "8", "—", "7", "7", "—", "6", "9", "8"]},
+  {"name": "Kyro", "ingredients": "acetochlor + topramezone + clopyralid", "scores": ["8", "6", "7", "7", "7", "6", "0", "0", "6", "4", "9", "7", "9", "9", "6", "6", "8", "9", "7", "9", "9", "—", "7", "9", "9"]},
+  {"name": "Laudis", "ingredients": "tembotrione", "scores": ["7", "7", "7", "2", "6", "7", "0", "3", "7", "4", "8", "7", "8", "8", "6", "6", "8", "8", "7", "7", "8", "7", "8", "8", "9"]},
+  {"name": "Permit", "ingredients": "halosulfuron-methyl", "scores": ["2", "2", "2", "3", "3", "3", "0", "0", "3", "8", "4", "3", "9", "4", "2", "4", "6", "8", "7", "8", "7", "2", "7", "8", "6"]},
+  {"name": "Realm Q", "ingredients": "rimsulfuron + mesotrione", "scores": ["7", "7", "6", "7", "8", "7", "6", "6", "9", "6", "8", "7", "9", "8", "—", "6", "8", "9", "7", "7", "7", "6", "9", "8", "8"]},
+  {"name": "Resolve Q", "ingredients": "rimsulfuron + thifensulfuron-methyl", "scores": ["7", "7", "6", "7", "8", "7", "6", "5", "9", "6", "3", "—", "7", "7", "—", "6", "—", "9", "6", "6", "4", "6", "7", "8", "7"]},
+  {"name": "Shieldex", "ingredients": "tolpyralate", "scores": ["7", "6", "75", "5", "7", "6", "0", "—", "6", "4", "7", "—", "7", "8", "6", "6", "8", "8", "—", "7", "8", "—", "6", "9", "8"]},
+  {"name": "Sinate", "ingredients": "glufosinate + topramezone", "trait": "Glufosinate-tolerant corn", "scores": ["7", "7", "7", "7", "96", "8", "5", "6", "7", "5", "9", "7", "9", "9", "8", "8", "8", "9", "7", "9", "8", "7", "8", "9", "8"]},
+  {"name": "Status", "ingredients": "diflufenzopyr + dicamba", "scores": ["5", "1", "3", "5", "5", "5", "2", "0", "5", "0", "8", "7", "9", "9", "8", "8", "9", "9", "8", "9", "9", "8", "8", "8", "8"]},
+  {"name": "Steadfast Q", "ingredients": "nicosulfuron + rimsulfuron", "scores": ["8", "8", "6", "7", "8", "9", "8", "7", "9", "6", "2", "7", "6", "5", "2", "6", "4", "8", "2", "2", "2", "4", "6", "5", "7"]}
+];
+const get = id => document.getElementById(id);
+const form = get("field-form");
+function ratingCategory(score) {
+  if (score === "—") return "Insufficient data";
+  if (score === "9+") return "Excellent";
+  const numericScore = Number.parseInt(score[0],10);
+  if (numericScore >= 8) return "Good";
+  if (numericScore >= 6) return "Fair";
+  return "Poor";
+}
+function node(tag, value, className) {
+  const element = document.createElement(tag);
+  if (value !== undefined) element.textContent = value;
+  if (className) element.className = className;
+  return element;
+}
+function sourceLink(label, page) {
+  const link = node("a", label);
+  link.href = guidePdf + "#page=" + (page + 4);
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  return link;
+}
+for (const [index, weed] of weeds.entries()) {
+  const option = node("option", weed);
+  option.value = index;
+  get("weed").append(option);
+}
+get("weed").value = "16";
+function renderGuide() {
+  const weed = Number(get("weed").value);
+  get("weed-column").textContent = weeds[weed] + " rating";
+  const words = get("query").value.toLowerCase().trim().split(/\s+/);
+  const type = get("type").value;
+  const rating = get("rating").value;
+  const matches = rows.filter(row => {
+    const searchable = [row.name,row.ingredients,row.examples,row.trait].join(" ").toLowerCase();
+    return words.every(word => searchable.includes(word)) &&
+      (!type || type === (row.examples ? "ingredient" : "brand")) &&
+      (!rating || rating === ratingCategory(row.scores[weed]));
+  });
+  const body = get("results").tBodies[0];
+  body.replaceChildren();
+  for (const row of matches) {
+    const tr = body.insertRow();
+    const entry = tr.insertCell();
+    entry.append(node("div",row.name));
+    if (row.examples) {
+      const examples = node("div", "Examples: " + row.examples + " · ", "small muted");
+      examples.append(sourceLink("p. " + row.examplesPage,row.examplesPage));
+      entry.append(examples);
+    }
+    tr.insertCell().textContent = row.ingredients;
+    const category = ratingCategory(row.scores[weed]);
+    const displayedScore = row.scores[weed].replace(/([0-9])5$/, "$1⁵").replace(/([0-9])6$/, "$1⁶");
+    tr.insertCell().append(node("span",displayedScore + " · " + category,"score " + category.toLowerCase()));
+    tr.insertCell().textContent = row.trait || "—";
+    const source = tr.insertCell();
+    source.className = "source";
+    source.append(sourceLink("AGR-6 · p. 46",46),node("span",published,"source-date"));
+  }
+  get("results").hidden = !matches.length;
+  get("empty").hidden = !!matches.length;
+  get("print-guide").disabled = !matches.length;
+  get("count").textContent = matches.length + " of " + rows.length + " guide entries";
+  get("print-filters").textContent = "Kentucky field corn · 2027 AGR-6 · " +
+    [weeds[weed],get("query").value.trim(),get("type").selectedOptions[0].text,rating || "All ratings"].filter(Boolean).join(" · ");
+}
+const methods = {ground:"Ground",aerial:"Aerial"};
+for (const [key, label] of Object.entries(methods)) {
+  const wrapper = node("div",undefined,"grid");
+  wrapper.id = "inputs-" + key;
+  wrapper.hidden = true;
+  for (const [suffix, caption] of Object.entries({
+    Status: label + " buffer status",
+    Feet: label + " downwind buffer (feet)",
+    Source: label + " buffer source and conditions"
+  })) {
+    const field = node("label",caption,suffix === "Source" ? "full" : "");
+    const input = node(suffix === "Status" ? "select" : "input");
+    input.name = key + suffix;
+    if (suffix === "Status") {
+      for (const status of ["Unverified","Required","No buffer specified in reviewed sources","Application method prohibited"]) input.append(node("option",status));
+    } else if (suffix === "Feet") {
+      input.type = "number"; input.min = "0"; input.step = "any"; input.disabled = true;
+    } else {
+      input.maxLength = 240;
+      input.placeholder = "Label/bulletin page or section and applicable conditions";
+    }
+    field.append(input);
+    wrapper.append(field);
+  }
+  get("method-inputs").append(wrapper);
+}
+function value(name) {
+  const input = form.elements.namedItem(name);
+  return input && !input.disabled ? input.value.trim() : "";
+}
+function updateMethod() {
+  const method = value("method");
+  for (const key of Object.keys(methods)) {
+    get("inputs-" + key).hidden = key !== method;
+    form.elements.namedItem(key + "Feet").disabled = key !== method || value(key + "Status") !== "Required";
+  }
+  get("method-hint").textContent = method
+    ? "Check whether " + methods[method].toLowerCase() + " application is allowed. Record the downwind distance and any conditions from the exact label and applicable bulletin."
+    : "Select a method to record its downwind buffer.";
+}
+function renderReport() {
+  const method = value("method");
+  const status = value(method + "Status") || "Unverified";
+  const distance = value(method + "Feet");
+  const checked = value("checked");
+  const bulletin = value("bulletin");
+  const pula = value("pula");
+  const entries = [
+    ["Field / Kentucky county",[value("field"),value("county")].filter(Boolean).join(" / ")],
+    ["Field location",value("location")],["Application month",value("month")],["Crop",value("crop")],
+    ["Exact product",value("product")],["EPA registration number",value("registration")],
+    ["PULA finding",pula === "Unverified" || (checked && bulletin) ? pula : pula + " · date or bulletin reference missing"],
+    ["Date checked",checked],["PULA details",value("pulaDetails")],["Bulletin reference",bulletin],
+    ["Application method",methods[method]],["Downwind buffer status",status],
+    ["Downwind buffer distance",distance === "" ? "" : distance + " ft"],
+    ["Buffer source and conditions",value(method + "Source")],
+    ["Runoff/erosion points required",value("points")],["Runoff/erosion points documented",value("earned")],
+    ["Product label and runoff source",value("labelSource")],["Measures, relief or restrictions",value("notes")]
+  ];
+  get("report-content").replaceChildren(...entries.flatMap(([label,result]) => [
+    node("dt",label),node("dd",result || "Not recorded")
+  ]));
+}
+function route() {
+  const selected = ["products","mitigation"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "guide";
+  for (const section of ["guide","products","mitigation"]) {
+    get(section).hidden = section !== selected;
+    get(section + "-link").setAttribute("aria-current", section === selected ? "page" : "false");
+  }
+  if (selected === "products") loadCatalog();
+}
+function syncField() { updateMethod(); renderReport(); }
+for (const id of ["weed","query","type","rating"]) {
+  get(id).addEventListener("input",renderGuide);
+}
+get("reset").addEventListener("click",() => {
+  for (const id of ["query","type","rating"]) get(id).value = "";
+  get("weed").value = "16";
+  renderGuide();
+  get("query").focus();
+});
+get("print-guide").addEventListener("click",() => window.print());
+form.addEventListener("input",syncField);
+form.addEventListener("submit",event => { event.preventDefault(); syncField(); window.print(); });
+window.addEventListener("beforeprint",syncField);
+window.addEventListener("hashchange",route);
+get("show-map").addEventListener("click",() => {
+  const map = get("map");
+  if (!map.firstChild) {
+    const frame = node("iframe");
+    frame.title = "U.S. EPA Bulletins Live! Two map";
+    frame.src = "https://blt.epa.gov/blt/public/";
+    map.append(frame,node("p","If the map does not load here, use Open EPA map.","small muted"));
+  }
+  map.hidden = !map.hidden;
+  get("show-map").textContent = map.hidden ? "Show map here" : "Hide map";
+  get("show-map").setAttribute("aria-expanded",String(!map.hidden));
+});
+let pulaSnapshot;
+function renderPulaResearch() {
+  if (!pulaSnapshot) return;
+  const query = get("pula-query").value.trim().toLowerCase();
+  const matches = pulaSnapshot.records.flatMap(area =>
+    area.limitations.filter(limit =>
+      [area.id, area.name, ...area.counties, limit.reg, limit.product, limit.code].join(" ").toLowerCase().includes(query)
+    ).map(limit => [area, limit])
+  );
+  const date = pulaSnapshot.retrieved.slice(0,10);
+  get("pula-status").textContent = "EPA snapshot retrieved " + date + " · " + matches.length + " matching product records";
+  get("pula-results").replaceChildren(...matches.map(([area, limit]) => {
+    const item = node("article",undefined,"product-card");
+    item.append(node("h3", limit.product || area.name),
+      node("p", [limit.reg, area.name, "PULA " + area.id, limit.code].filter(Boolean).join(" · "), "small"),
+      node("p", "Counties in EPA snapshot: " + (area.counties.join(", ") || "Not supplied"), "small"),
+      node("p", "EPA record effective " + (area.effective?.slice(0,10) || "date unavailable") + " · limitation " + (limit.id ?? "ID unavailable"),"small muted"),
+      node("p", limit.text || "Open the official bulletin for details.", "small"));
+    return item;
+  }));
+}
+get("pula-research").addEventListener("toggle",async () => {
+  if (pulaSnapshot || !get("pula-research").open) return;
+  get("pula-status").textContent = "Loading EPA snapshot…";
+  try {
+    const result = await fetch("./pulas.json", {signal:AbortSignal.timeout(15000)});
+    if (!result.ok) throw new Error("EPA snapshot unavailable");
+    const payload = await result.json();
+    if (payload.schema !== 1 || !Array.isArray(payload.records)) throw new Error("EPA snapshot unavailable");
+    pulaSnapshot = payload;
+    renderPulaResearch();
+  } catch {
+    get("pula-status").textContent = "EPA snapshot unavailable. Use the live EPA map.";
+  }
+});
+get("pula-query").addEventListener("input",renderPulaResearch);
+let catalog = null;
+let catalogLoading = false;
+let resultLimit = 30;
+const selectedProducts = new Map();
+const recordKey = record => [record.section,record.reg,record.status].join("|");
+function ingredientLabel([name,code,pct]) {
+  return (name || "EPA PC code " + code) + (pct ? " (" + pct + "%)" : "");
+}
+function renderComparison() {
+  const selection = [...selectedProducts.values()];
+  get("comparison").hidden = !selection.length;
+  if (!selection.length) return;
+  get("compare-source").textContent = "EPA PPIS snapshot " + catalog.published + " · " + selection.length + " of 4 selected";
+  const table = node("table");
+  const head = table.createTHead().insertRow();
+  head.append(node("th","EPA field"));
+  for (const record of selection) {
+    const heading = node("th",record.name);
+    heading.scope = "col";
+    const remove = node("button","Remove","button small screen-only");
+    remove.type = "button";
+    remove.setAttribute("aria-label","Remove " + record.name + " from comparison");
+    remove.addEventListener("click",() => {
+      selectedProducts.delete(recordKey(record));
+      renderCatalog();
+    });
+    heading.append(node("br"),remove);
+    head.append(heading);
+  }
+  const body = table.createTBody();
+  const fields = [
+    ["Registration",r=>r.reg],["Status",r=>r.status],["Registrant",r=>r.company],
+    ["Ingredients",r=>r.ingredients.map(ingredientLabel).join(" + ")],
+    ["Signal word",r=>r.signalWord],["Restricted-use flag",r=>r.restrictedUseFlag],
+    ["EPA use sites",r=>r.sites.join(", ")],["EPA pests",r=>r.pests.join(", ")]
+  ];
+  for (const [label,extract] of fields) {
+    const row = body.insertRow();
+    const header = node("th",label);
+    header.scope = "row";
+    row.append(header);
+    for (const record of selection) row.insertCell().textContent = extract(record) || "Unavailable";
+  }
+  get("comparison-table").replaceChildren(table);
+}
+get("compare-clear").addEventListener("click",() => {
+  selectedProducts.clear();
+  renderCatalog();
+});
+get("compare-print").addEventListener("click",() => {
+  document.body.classList.add("comparison-print");
+  window.print();
+});
+window.addEventListener("afterprint",() => document.body.classList.remove("comparison-print"));
+function officialLink(label, href) {
+  const anchor = node("a",label);
+  anchor.href = href;
+  anchor.target = "_blank";
+  anchor.rel = "noopener noreferrer";
+  return anchor;
+}
+function searchable(text) {
+  return text.toLowerCase().replace(/[‐‑–—]/g,"-");
+}
+function activateCatalog(payload) {
+  if (payload.schema !== 1 || typeof payload.published !== "string" || !Array.isArray(payload.records) || !payload.records.length) {
+    throw new Error("Unknown catalog format");
+  }
+  const records = payload.records.map(record => ({
+    ...record,
+    search: searchable([
+      record.name, record.reg, record.company, ...record.brands, ...record.distributors.flat(),
+      ...record.ingredients.flat(), ...record.sites, ...record.pests
+    ].join(" "))
+  }));
+  catalog = {...payload, records};
+  selectedProducts.clear();
+  const options = new Map();
+  for (const record of records) {
+    for (const [name,code] of record.ingredients) {
+      const current = options.get(code);
+      options.set(code,{name:name || "EPA PC code " + code,count:(current?.count || 0) + 1});
+    }
+  }
+  const filter = get("ingredient-filter");
+  filter.replaceChildren(new Option("All active ingredients",""));
+  for (const [code,item] of [...options].sort((a,b)=>a[1].name.localeCompare(b[1].name))) {
+    filter.append(new Option(item.name + " (" + item.count + ")",code));
+  }
+  resultLimit = 30;
+  renderCatalog();
+}
+async function readCatalogFile(stream, compressed) {
+  const contents = compressed ? stream.pipeThrough(new DecompressionStream("gzip")) : stream;
+  return new Response(contents).json();
+}
+async function loadCatalog() {
+  if (catalog || catalogLoading) return;
+  if (location.protocol === "file:") {
+    get("catalog-status").textContent = "Open a downloaded EPA snapshot to search products offline.";
+    return;
+  }
+  catalogLoading = true;
+  try {
+    const response = await fetch("./catalog.json.gz", {signal:AbortSignal.timeout(15000)});
+    if (!response.ok) throw new Error("EPA catalog temporarily unavailable");
+    const payload = await readCatalogFile(response.body, true);
+    if (!catalog) {
+      activateCatalog(payload);
+      get("catalog-download").hidden = false;
+    }
+  } catch {
+    if (!catalog) get("catalog-status").textContent = "The EPA snapshot is unavailable. Use the EPA label search or open a downloaded snapshot.";
+  } finally {
+    catalogLoading = false;
+  }
+}
+function productCard(record) {
+  const card = node("article",undefined,"product-card");
+  const registrationHeader = [record.reg, record.section, record.status].filter(Boolean).join(" · ");
+  card.append(node("h3",record.name),node("p",registrationHeader,"small muted"));
+  const ingredients = record.ingredients.map(ingredientLabel);
+  card.append(node("p",ingredients.join(" + ") || "Ingredient data unavailable in snapshot","small"));
+  const details = node("details");
+  details.append(node("summary","Product details"));
+  const fields = [
+    ["Registrant",record.company], ["Approved",record.approved], ["Cancellation or transfer date",record.cancellationOrTransfer],
+    ["Signal word",record.signalWord],["EPA restricted-use flag",record.restrictedUseFlag], ["EPA formulation code",record.formCode],
+    ["Categories",record.types.join(", ")], ["Alternate brands",record.brands.join(", ")],
+    ["Distributor products",record.distributors.map(([name,registration,cancelled]) => name + " (" + registration + (cancelled ? ", cancelled " + cancelled : "") + ")").join("; ")],
+    ["Sites",record.sites.join(", ")],["Pests",record.pests.join(", ")]
+  ];
+  for (const [label,value] of fields) {
+    if (value) details.append(node("p",label + " · " + value,"small"));
+  }
+  card.append(details);
+  const links = node("div",undefined,"actions small");
+  const labelUrl = /^\d{1,6}-\d{1,5}$/.test(record.reg)
+    ? "https://ordspub.epa.gov/ords/pesticides/cswu/ppls/" + record.reg
+    : "https://ordspub.epa.gov/ords/pesticides/f?p=PPLS:1";
+  links.append(officialLink("EPA product and label records ↗", labelUrl));
+  if (record.status === "Active" && record.section === "Section 3") {
+    const use = node("button","Start field worksheet","button");
+    use.type = "button";
+    use.addEventListener("click",() => {
+      const changed = value("registration") !== record.reg;
+      if (changed && [...new FormData(form).entries()].some(([name,field]) =>
+        !["crop","method","pula","groundStatus","aerialStatus"].includes(name) && field)) {
+        if (!window.confirm("Replace the current field worksheet entries with a new worksheet for this registration?")) return;
+      }
+      if (changed) form.reset();
+      form.elements.namedItem("product").value = record.name;
+      form.elements.namedItem("registration").value = record.reg;
+      syncField();
+      location.hash = "mitigation";
+    });
+    links.append(use);
+  }
+  const key = recordKey(record);
+  const compare = node("button",selectedProducts.has(key) ? "Remove from comparison" : "Add to comparison","button");
+  compare.type = "button";
+  compare.setAttribute("aria-pressed",String(selectedProducts.has(key)));
+  compare.disabled = selectedProducts.size >= 4 && !selectedProducts.has(key);
+  compare.addEventListener("click",() => {
+    if (selectedProducts.has(key)) selectedProducts.delete(key);
+    else if (selectedProducts.size < 4) selectedProducts.set(key,record);
+    renderCatalog();
+    const buttons = [...get("catalog-results").querySelectorAll("button[data-comparison-key]")];
+    const updated = buttons.find(button=>button.dataset.comparisonKey === key);
+    if (updated && !updated.disabled) updated.focus();
+  });
+  compare.dataset.comparisonKey = key;
+  links.append(compare);
+  card.append(links);
+  return card;
+}
+function renderCatalog() {
+  if (!catalog) return;
+  const words = searchable(get("catalog-query").value.trim()).split(/\s+/).filter(Boolean);
+  const filter = get("catalog-filter").value;
+  const ingredient = get("ingredient-filter").value;
+  const site = searchable(get("site-filter").value.trim());
+  const matches = catalog.records.filter(record =>
+    (!filter || record.status === filter || record.section === filter) &&
+    (!ingredient || record.ingredients.some(([,code])=>code === ingredient)) &&
+    (!site || record.sites.some(use=>searchable(use).includes(site))) &&
+    words.every(word => record.search.includes(word))
+  );
+  const visible = matches.slice(0,resultLimit);
+  const age = Date.now() - Date.parse(catalog.published + "T00:00:00Z");
+  const dated = "EPA snapshot " + catalog.published + (age > 15 * 86400000 ? " (older than two weeks)" : "");
+  get("catalog-status").textContent = dated + " · " + (visible.length
+    ? "Showing " + visible.length.toLocaleString() + " of " + matches.length.toLocaleString() + " matching registrations"
+    : "No matching registrations");
+  get("catalog-results").replaceChildren(...visible.map(productCard));
+  get("catalog-next").hidden = visible.length >= matches.length;
+  renderComparison();
+}
+for (const id of ["catalog-query","catalog-filter","ingredient-filter","site-filter"]) get(id).addEventListener("input",() => {
+  resultLimit = 30;
+  renderCatalog();
+});
+get("catalog-next").addEventListener("click",() => { resultLimit += 30; renderCatalog(); });
+get("catalog-upload").addEventListener("change",async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 100000000) throw new Error("File too large");
+    activateCatalog(await readCatalogFile(file.stream(), file.name.endsWith(".gz")));
+  } catch {
+    get("catalog-status").textContent = "This file could not be opened as an EPA catalog snapshot.";
+  }
+});
+
+route();
+renderGuide();
+syncField();
+</script>
+</body>
+</html>

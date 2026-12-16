@@ -1,0 +1,46 @@
+name: Refresh records and deploy Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '23 11 * * 2'
+permissions:
+  contents: read
+concurrency:
+  group: herbicide-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Refresh EPA PPIS and Bulletins Live! Two
+        run: |
+          python3 scripts/refresh.py
+          python3 scripts/refresh_blt.py
+          gzip -n -f site/catalog.json
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Enable Pages if the repository permits it
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4
