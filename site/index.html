@@ -17,11 +17,17 @@
 .product-tools{display:grid;grid-template-columns:2fr 1fr;gap:14px}
 @media(max-width:650px){.product-tools{grid-template-columns:1fr}.nav .wrap{gap:12px}.nav a{font-size:.86rem}}
 @media print{.comparison-print #products > :not(#comparison){display:none}.product-tools{display:none}.product-card{break-inside:avoid}}
+
+.nav .wrap{flex-wrap:wrap;column-gap:18px;row-gap:0}
+#label-sheet{width:min(680px,calc(100% - 28px));max-height:90vh;border:1px solid var(--line);border-radius:12px;padding:22px}
+#label-sheet::backdrop{background:#122219a0}
+#label-sheet h1{font-size:2rem}#label-sheet h2{font:700 1.15rem system-ui}#label-sheet dt{font-weight:700}#label-sheet dd{margin:0 0 .4rem}
+@media print{body.label-print>main{display:none}body.label-print #label-sheet[open]{position:static;width:100%;max-height:none;overflow:visible;border:0;padding:0}body.label-print #label-sheet::backdrop{display:none}}
 </style>
 </head>
 <body>
-<header class="mast"><div class="wrap"><p class="region">Kentucky · Weed control</p><h1>Herbicide Tool</h1><p>Search corn efficacy ratings, look up EPA products, and prepare a field mitigation report.</p></div></header>
-<nav class="nav" aria-label="Tool sections"><div class="wrap"><a href="#guide" id="guide-link">Search the guide</a><a href="#products" id="products-link">EPA products</a><a href="#mitigation" id="mitigation-link">Field mitigation</a></div></nav>
+<header class="mast"><div class="wrap"><p class="region">Kentucky · Weed control</p><h1>Herbicide Tool</h1><p>Explore the Kentucky weed guide, look up EPA products, and prepare a field mitigation report.</p></div></header>
+<nav class="nav" aria-label="Tool sections"><div class="wrap"><a href="#guide" id="guide-link">Corn ratings</a><a href="#publication" id="publication-link">Full guide</a><a href="#products" id="products-link">EPA products</a><a href="#mitigation" id="mitigation-link">Field mitigation</a></div></nav>
 <main class="wrap">
 <section id="guide" aria-labelledby="guide-title">
 <div class="intro"><h2 id="guide-title">Postemergence weed control in corn</h2><p>Compare efficacy ratings by weed from the 2027 Kentucky guide.</p></div>
@@ -35,6 +41,28 @@
 <div class="tablebox" tabindex="0" role="region" aria-label="Guide results"><table id="results"><thead><tr><th scope="col">Guide entry</th><th scope="col">Active ingredient</th><th scope="col" id="weed-column">Palmer rating</th><th scope="col">Trait note</th><th scope="col">Rating source</th></tr></thead><tbody></tbody></table><p id="empty" class="empty" hidden>No entries match. Try another name or clear the filters.</p></div>
 <div class="note small"><p>Ratings compare relative weed response. A <strong>#</strong> marks a rating subject to the guide’s resistance caveat. Read the exact product label for crop, trait and use directions. Product examples under an ingredient entry share a search category only. Formulations, registrations and labels can differ.</p></div>
 <details><summary>Sources and pilot coverage</summary><p>This table covers the 26 herbicide entries and 25 weeds on printed page 46 of the 2027 Kentucky guide. Ratings marked ⁵ apply to large crabgrass and may be lower on smooth crabgrass. Ratings marked ⁶ may be lower for yellow foxtail. Guide scale: 9+ excellent, 8–9 good, 6–7 fair, 5 or below poor. Use the linked source for all rows and footnotes.</p><p><a href="https://publications.mgcafe.uky.edu/agr-6" target="_blank" rel="noopener noreferrer">University of Kentucky Extension · AGR-6 publication record</a> · <a href="https://cropprotectionnetwork.org/fungicide-efficacy-tool" target="_blank" rel="noopener noreferrer">CPN Fungicide Efficacy Tool</a> · <a href="https://cropprotectionnetwork.org/whats-on-your-seed-tool" target="_blank" rel="noopener noreferrer">What’s on Your Seed?</a></p></details>
+</section>
+<section id="publication" aria-labelledby="publication-title" hidden>
+<div class="intro"><h2 id="publication-title">2027 Kentucky weed guide</h2><p>Search the complete AGR-6 publication, browse its sections, or open a table at its original page.</p></div>
+<div class="panel">
+<div class="product-tools"><label>Search guide pages<input id="publication-query" type="search" placeholder="e.g., Liberty, rotation, rainfast"></label>
+<label>Guide section<select id="publication-crop"><option value="">All sections</option></select></label></div>
+<div class="actions small" style="margin-top:14px">
+<a href="https://publications.mgcafe.uky.edu/agr-6" target="_blank" rel="noopener noreferrer">University of Kentucky publication ↗</a>
+<a id="official-guide-pdf" target="_blank" rel="noopener noreferrer">Open complete PDF ↗</a>
+<a href="https://github.com/danieham-97/HerbicideTool/releases/latest/download/AGR-6-2027-Sections.zip">Download guide sections (ZIP)</a>
+</div>
+</div>
+<p class="muted small">Travis Legleiter and Marcelo Zimmer · Published Nov 20, 2026 · University of Kentucky Cooperative Extension</p>
+<div class="panel" id="publication-tables" hidden>
+<h3>Interactive tables</h3>
+<label>Table<select id="publication-table"></select></label>
+<div class="toolbar actions"><button type="button" class="button" id="publication-csv">Download CSV</button><a id="publication-table-source" target="_blank" rel="noopener noreferrer">Original table and footnotes ↗</a></div>
+<div class="tablebox" id="publication-matrix" tabindex="0" role="region" aria-label="Selected guide table"></div>
+</div>
+<p id="publication-status" class="muted" role="status">Loading guide index…</p>
+<div id="publication-results" class="product-cards"></div>
+<div class="toolbar actions"><button id="publication-more" class="button" type="button" hidden>Show more pages</button></div>
 </section>
 <section id="products" aria-labelledby="products-title" hidden>
 <div class="intro"><h2 id="products-title">EPA herbicide products</h2><p>Search federal registrations and Kentucky special local needs records by trade name, active ingredient, EPA number, crop/site or weed.</p></div>
@@ -135,6 +163,9 @@
 </article>
 </section>
 </main>
+<dialog id="label-sheet" aria-labelledby="label-sheet-name">
+<div class="toolbar actions screen-only"><strong id="label-sheet-name"></strong><button class="button" id="label-sheet-download" type="button">Download reference sheet</button><button class="button" id="label-sheet-print" type="button">Print / save as PDF</button><button class="button" id="label-sheet-close" type="button">Close</button></div>
+<div id="label-sheet-content"></div></dialog>
 <footer class="footer"><div class="wrap small">Guide search and worksheet entry work offline. Original publications, the live map and EPA tools require internet. <a href="Kentucky-Herbicide-Tool-Offline.html" id="offline-download" download>Download the offline tool</a></div></footer>
 <script>
 "use strict";
@@ -301,12 +332,13 @@ function renderReport() {
   ]));
 }
 function route() {
-  const selected = ["products","mitigation"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "guide";
-  for (const section of ["guide","products","mitigation"]) {
+  const selected = ["publication","products","mitigation"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "guide";
+  for (const section of ["guide","publication","products","mitigation"]) {
     get(section).hidden = section !== selected;
     get(section + "-link").setAttribute("aria-current", section === selected ? "page" : "false");
   }
   if (selected === "products") loadCatalog();
+  if (selected === "publication") loadPublication();
 }
 function syncField() { updateMethod(); renderFieldResearch(); renderReport(); }
 for (const id of ["weed","query","type","rating"]) {
@@ -649,6 +681,163 @@ async function loadCatalog() {
     catalogLoading = false;
   }
 }
+let guideIndex;
+let guidePending = false;
+let guidePageLimit = 30;
+let guideTables;
+get("official-guide-pdf").href = guidePdf;
+
+function guidePageLink(page) {
+  return officialLink("Open " + (page <= 4 || page === 156 ? "PDF page " + page : "printed p. " + (page - 4)) + " ↗", guidePdf + "#page=" + page);
+}
+function downloadText(filename, body, mime) {
+  const url = URL.createObjectURL(new Blob([body], {type:mime}));
+  const link = node("a");
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),15000);
+}
+function csvText(records) {
+  return "\ufeff" + records.map(row=>row.map(cell=>'"' + String(cell).replaceAll('"','""') + '"').join(",")).join("\r\n");
+}
+function renderPublicationTable() {
+  if (!guideTables) return;
+  const data = guideTables[Number(get("publication-table").value)];
+  const table = node("table");
+  const header = table.createTHead().insertRow();
+  for (const name of data.headers) {
+    const th = node("th",name);
+    th.scope = "col";
+    header.append(th);
+  }
+  const body = table.createTBody();
+  for (const row of data.rows) {
+    const tr = body.insertRow();
+    for (const value of row) tr.insertCell().textContent = value;
+  }
+  get("publication-matrix").replaceChildren(table);
+  get("publication-table-source").href = guidePdf + "#page=" + (data.page + 4);
+}
+function renderPublication() {
+  if (!guideIndex) return;
+  const selected = get("publication-crop").value;
+  const chapter = guideIndex.chapters.find(([,slug])=>slug===selected);
+  const inScope = page => !chapter || page >= chapter[2] && page <= chapter[3];
+  const terms = get("publication-query").value.toLowerCase().match(/[a-z0-9]+/g) || [];
+  const results = terms.length ? guideIndex.pages.flatMap((words,index) => {
+    const page = index + 1;
+    const matches = inScope(page) && terms.every(term=>words.includes(term));
+    if (!matches) return [];
+    const section = guideIndex.contents.filter(([,number])=>number<=page).at(-1);
+    return [[section?.[0] || "Front matter",page]];
+  }) : guideIndex.contents.filter(([,page])=>inScope(page));
+  const visible = results.slice(0,guidePageLimit);
+  get("publication-status").textContent = terms.length
+    ? results.length + " matching PDF pages" : results.length + " guide topics";
+  get("publication-results").replaceChildren(...visible.map(([title,page])=>{
+    const card = node("article",undefined,"product-card");
+    const section = guideIndex.chapters.find(([, ,first,last])=>page>=first && page<=last);
+    card.append(node("h3",title),node("p",section?.[0] || "Reference","muted small"),guidePageLink(page));
+    return card;
+  }));
+  get("publication-more").hidden = visible.length >= results.length;
+}
+async function loadPublication() {
+  if (guideIndex || guidePending) return;
+  guidePending = true;
+  try {
+    let data;
+    const embedded = get("offline-guide");
+    if (embedded) {
+      const bytes = Uint8Array.from(atob(embedded.textContent), char=>char.charCodeAt(0));
+      data = await readCatalogFile(new Blob([bytes]).stream(),true);
+    } else {
+      const response = await fetchSnapshot("guide-index.json.gz");
+      if (!response.ok) throw new Error("Guide index unavailable");
+      data = await readCatalogFile(response.body,true);
+    }
+    if (data.schema !== 1 || data.pages.length !== 156) throw new Error("Invalid guide index");
+    guideIndex = data;
+    for (const [name,slug] of data.chapters) get("publication-crop").append(new Option(name,slug));
+    guideTables = data.tables;
+    guideTables.forEach((table,i)=>get("publication-table").append(new Option(table.title,i)));
+    get("publication-tables").hidden = false;
+    renderPublicationTable();
+    renderPublication();
+  } catch {
+    get("publication-status").textContent = "The search index could not load. Open the complete PDF or download the original guide sections above.";
+  } finally {
+    guidePending = false;
+  }
+}
+for (const id of ["publication-query","publication-crop"]) get(id).addEventListener("input",()=>{
+  guidePageLimit = 30;
+  renderPublication();
+});
+get("publication-more").addEventListener("click",()=>{guidePageLimit+=30;renderPublication();});
+get("publication-table").addEventListener("change",renderPublicationTable);
+get("publication-csv").addEventListener("click",()=>{
+  const data = guideTables[Number(get("publication-table").value)];
+  const source = guidePdf + "#page=" + (data.page+4);
+  downloadText("AGR-6-2027-page-" + data.page + ".csv",
+    csvText([data.headers,...data.rows,[],["Source", source],["Copyright © 2016 University of Kentucky Cooperative Extension. Educational or nonprofit use only."],["Authors","Travis Legleiter and Marcelo Zimmer"],["Read the original table for footnotes and scope."]]),
+    "text/csv;charset=utf-8");
+});
+
+function makeLabelReference(record, labelUrl) {
+  const article = node("article");
+  article.append(node("h1",record.name),node("p","EPA label reference sheet · " + record.reg),
+    node("p","Use the complete label supplied with the exact product, applicable supplemental labeling and official EPA bulletins for application decisions.","note"));
+  const fields = [
+    ["EPA registration",record.reg],["Federal catalog status",record.status],["Registrant",record.company],
+    ["Active ingredients",record.ingredients.map(ingredientLabel).join(" + ")],["EPA signal word",record.signalWord],
+    ["EPA restricted-use flag",record.restrictedUseFlag],["Catalog source date",catalog.published]
+  ];
+  const list = node("dl");
+  for (const [label,value] of fields) list.append(node("dt",label),node("dd",value || "See complete label"));
+  article.append(list,node("h2","Find the complete labeling"),node("p","Check the document date, type and registration number before use."),
+    officialLink("EPA label listing",labelUrl));
+  const files=(record.labelFiles || []).filter(name=>/^\d{6}-\d{5}-\d{8}\.pdf$/.test(name)).slice(0,3);
+  if (files.length) {
+    const links=node("ul");
+    for (const name of files) {
+      const item=node("li");
+      item.append(officialLink("EPA file · " + name,"https://www3.epa.gov/pesticides/chem_search/ppls/"+name));links.append(item);
+    }
+    article.append(node("p","Recent files indexed in APPRIL · snapshot " + (catalog.apprilPublished?.slice(0,10) || "date unavailable")),links);
+  }
+  if(record.reg==="7969-507"){
+    article.append(node("h2","Verified sections from the February 6, 2026 EPA label"),
+      node("p",labelSummary(record.reg,"ground")),node("p",labelSummary(record.reg,"aerial")),
+      officialLink("Open the referenced Engenia label",engeniaLabel));
+  }
+  article.append(node("h2","Critical items to confirm on the complete label"),
+    node("p","First aid and emergency contact, personal protective equipment and re-entry interval, permitted crop and growth stage, rate and timing, harvest and grazing intervals, rotation restrictions, spray drift buffers, runoff points, and endangered-species bulletins."));
+  return article;
+}
+get("label-sheet-close").addEventListener("click",()=>get("label-sheet").close());
+function openLabelSheet(record,labelUrl) {
+  const article = makeLabelReference(record,labelUrl);
+  get("label-sheet-content").replaceChildren(article);
+  get("label-sheet-name").textContent = record.name;
+  get("label-sheet-download").onclick = () => {
+    const safeReg=record.reg.replace(/[^a-z0-9-]/gi,"");
+    const content = '<!doctype html><html lang="en"><meta charset="utf-8"><title>EPA label reference sheet</title>' +
+      '<style>body{font:15px/1.5 system-ui,sans-serif;margin:2rem auto;max-width:50rem;padding:0 1rem;color:#152920}h1{font:700 1.9rem Georgia}h2{font-size:1.1rem}dt{font-weight:700}dd{margin:0 0 .4rem}.note{border-left:3px solid #174434;padding:.5rem 1rem}a{color:#174434}@media print{button{display:none}body{margin:0;padding:0}}</style>' +
+      '<button onclick="window.print()">Print / save PDF</button>' + article.outerHTML + '</html>';
+    downloadText("EPA-" + safeReg + "-label-reference.html",content,"text/html;charset=utf-8");
+  };
+  get("label-sheet-print").onclick = () => {
+    document.body.classList.add("label-print");
+    window.print();
+  };
+  get("label-sheet").showModal();
+}
+window.addEventListener("afterprint",()=>document.body.classList.remove("label-print"));
+
 function productCard(record) {
   const card = node("article",undefined,"product-card");
   const registrationHeader = [record.reg, record.section, record.status].filter(Boolean).join(" · ");
@@ -687,6 +876,10 @@ function productCard(record) {
     ? "https://ordspub.epa.gov/ords/pesticides/f?p=PPLS:102:::NO::P102_REG_NUM:" + record.reg
     : "https://ordspub.epa.gov/ords/pesticides/f?p=PPLS:1";
   links.append(officialLink("EPA product and label records ↗", labelUrl));
+  const reference = node("button","Label reference sheet","button");
+  reference.type = "button";
+  reference.addEventListener("click",()=>openLabelSheet(record,labelUrl));
+  links.append(reference);
   if (record.status === "Active" && record.section === "Section 3") {
     const use = node("button","Start field worksheet","button");
     use.type = "button";

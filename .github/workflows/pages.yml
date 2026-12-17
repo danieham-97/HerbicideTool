@@ -18,6 +18,16 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Prepare guide PDF tooling
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
+          python3 -m venv "$RUNNER_TEMP/guide-python"
+          "$RUNNER_TEMP/guide-python/bin/pip" install pypdf==6.21.4
+      - name: Build the Kentucky guide index and downloadable sections
+        run: '"$RUNNER_TEMP/guide-python/bin/python" scripts/build_guide.py'
       - name: Refresh EPA PPIS and Bulletins Live! Two
         run: |
           python3 scripts/refresh.py
@@ -29,7 +39,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Kentucky-Herbicide-Tool-Offline
-          path: site/Kentucky-Herbicide-Tool-Offline.html
+          path: |
+            site/Kentucky-Herbicide-Tool-Offline.html
+            site/AGR-6-2027-Sections.zip
       - name: Upload EPA data snapshots
         uses: actions/upload-artifact@v4
         with:
@@ -37,6 +49,7 @@ jobs:
           path: |
             site/catalog.json.gz
             site/pulas.json
+            site/guide-index.json.gz
           if-no-files-found: error
       - name: Upload website
         uses: actions/upload-pages-artifact@v4
@@ -71,8 +84,8 @@ jobs:
             git fetch --depth=1 origin refs/heads/epa-data
             git checkout -B epa-data FETCH_HEAD
           fi
-          cp "$snapshots/catalog.json.gz" "$snapshots/pulas.json" .
-          git add catalog.json.gz pulas.json
+          cp "$snapshots/catalog.json.gz" "$snapshots/pulas.json" "$snapshots/guide-index.json.gz" .
+          git add catalog.json.gz pulas.json guide-index.json.gz
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Refresh validated EPA data from run $GITHUB_RUN_ID"
             git push origin HEAD:refs/heads/epa-data
@@ -86,7 +99,7 @@ jobs:
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             echo "This run already published its snapshot."
           else
-            gh release create "$tag" Kentucky-Herbicide-Tool-Offline.html \
+            gh release create "$tag" Kentucky-Herbicide-Tool-Offline.html AGR-6-2027-Sections.zip \
               --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
               --title "Kentucky Herbicide Tool · $(date -u +%Y-%m-%d)" \
               --notes "Download the HTML file and open it in a browser. It contains the EPA PPIS catalog, APPRIL label links and Kentucky PULA research records fetched for this run."

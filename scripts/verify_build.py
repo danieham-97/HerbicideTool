@@ -4,6 +4,7 @@ import gzip
 from html.parser import HTMLParser
 import json
 from pathlib import Path
+from zipfile import ZipFile
 import subprocess
 
 SITE = Path("site")
@@ -48,6 +49,15 @@ def main():
         raise ValueError("Offline catalog differs from the served EPA snapshot")
     if json.loads(offline.scripts["offline-pulas"]) != pulas:
         raise ValueError("Offline PULA data differs from the served EPA snapshot")
+    guide = (SITE / "guide-index.json.gz").read_bytes()
+    guide_data = json.loads(gzip.decompress(guide))
+    if len(guide_data["pages"]) != 156 or len(guide_data["tables"]) != 3:
+        raise ValueError("AGR-6 guide index is incomplete")
+    if base64.b64decode(offline.scripts["offline-guide"], validate=True) != guide:
+        raise ValueError("Offline guide index differs from the served index")
+    with ZipFile(SITE / "AGR-6-2027-Sections.zip") as sections:
+        if len(sections.namelist()) != 7 or sections.testzip() is not None:
+            raise ValueError("AGR-6 chapter downloads are incomplete")
     if offline.scripts["app"] != website.scripts["app"]:
         raise ValueError("Offline and website scripts differ")
     subprocess.run(["node", "--check", "-"], input=website.scripts["app"], text=True, check=True)

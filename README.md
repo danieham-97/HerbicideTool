@@ -15,6 +15,12 @@ The information architecture follows [What's on Your Seed? v2](https://bzbradfor
 
 The Kentucky field worksheet can check a GeoJSON field polygon against the live public EPA PULA research layer and match intersecting IDs to the dated Kentucky limitation snapshot by exact EPA registration and effective month. EPA receives the polygon when the user runs the check. The result is a research match, and users confirm applicable restrictions in the official bulletin. The worksheet displays dated label findings for Engenia (7969-507). Other products link to the exact EPA label listing while method-specific findings await review.
 
+## Full guide and label references
+
+The Full guide tab searches all 156 PDF pages and browses the guide contents by crop. The chapter ZIP preserves the original tables, herbicide entries, footnotes and copyright notice. Three ratings tables are also interactive and exportable to CSV. The original guide and each export credit Travis Legleiter and Marcelo Zimmer, University of Kentucky Cooperative Extension. The chapter PDFs are for educational or nonprofit use only.
+
+Product results contain a downloadable and printable label reference sheet with the exact EPA registration, ingredients, warning fields and full label links. Engenia also includes the sourced drift and runoff findings. For other products, the reference sheet points to critical sections to confirm on the complete label. Use the full applicable label and EPA bulletin for application decisions.
+
 ## Use the tool
 
 [Download the latest offline build](https://github.com/danieham-97/HerbicideTool/releases/latest/download/Kentucky-Herbicide-Tool-Offline.html) and open it in a browser. It contains the guide, the EPA product catalog and Kentucky PULA research records from the dated snapshot. Re-download to get the latest successful refresh. The official EPA map, bulletins and labels require an internet connection.
@@ -27,6 +33,8 @@ The hosted site and successful Actions runs provide an offline HTML download wit
 python3 scripts/refresh.py
 python3 scripts/refresh_blt.py
 gzip -n -f site/catalog.json
+# Requires Poppler (pdftotext) and pypdf.
+python3 scripts/build_guide.py
 python3 scripts/offline.py
 python3 -m http.server --bind 127.0.0.1 --directory site 8000
 ```
