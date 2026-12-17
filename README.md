@@ -13,7 +13,7 @@ The information architecture follows [What's on Your Seed? v2](https://bzbradfor
 | Kentucky PULA research and official bulletins | The scheduled build collects public Kentucky records from [EPA BLT's research API](https://www.epa.gov/endangered-species/advanced-resources-bulletins-live-two). Determine field overlap and obtain the official bulletin directly in [Bulletins Live! Two](https://www.epa.gov/endangered-species/bulletins-live-two-view-bulletins). |
 | Buffer and runoff/erosion | Review the exact label, applicable official bulletin and [EPA Mitigation Menu](https://www.epa.gov/pesticides/mitigation-menu). Record method-specific values and their sources in the worksheet. [FESTF Lens](https://lens.festf.org/MitigationTracker/ActiveIngredient?id=3) is a research reference. |
 
-A public PULA research record is never used to infer field overlap, application permission, buffer distance, or runoff points. Those require the correct product, location, application date and the governing source. Automating field determinations requires a named reviewer and validation against official bulletins.
+The Kentucky field worksheet can check a GeoJSON field polygon against the live public EPA PULA research layer and match intersecting IDs to the dated Kentucky limitation snapshot by exact EPA registration and effective month. EPA receives the polygon when the user runs the check. The result is a research match, and users confirm applicable restrictions in the official bulletin. The worksheet displays dated label findings for Engenia (7969-507). Other products link to the exact EPA label listing while method-specific findings await review.
 
 ## Use the tool
 

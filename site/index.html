@@ -67,7 +67,7 @@
 <section id="mitigation" aria-labelledby="field-title" hidden>
 <div id="field-entry">
 <div class="intro"><h2 id="field-title">Field mitigation worksheet</h2><p>Check the intended treatment area in EPA’s map, then record the bulletin and label details for the exact product and application method.</p></div>
-<div class="note"><strong>Manual EPA lookup.</strong> This worksheet displays your entries. Open the live EPA map to determine PULA overlap and save the official bulletin separately.</div>
+<div class="note"><strong>Confirm in EPA’s official map.</strong> The boundary check below uses EPA research layers. Use Bulletins Live! Two to determine field status for the intended use and save the official bulletin.</div>
 <form id="field-form" class="worksheet">
 <div class="field-layout">
 <div class="panel">
@@ -88,6 +88,13 @@
 <p class="small">In Bulletins Live! Two, locate the full treatment area, select the application month and enter the product’s EPA registration number. Review all intersecting PULAs and save the bulletin from EPA.</p>
 <div class="actions"><a class="button primary" href="https://www.epa.gov/endangered-species/bulletins-live-two-view-bulletins" target="_blank" rel="noopener noreferrer">Open EPA map ↗</a><button class="button" type="button" id="show-map" aria-controls="map" aria-expanded="false">Load map here</button></div>
 <div id="map" class="map-area" hidden></div>
+<details class="screen-only">
+<summary>Check a field boundary against EPA research layers</summary>
+<p class="small">Paste a GeoJSON Polygon from your field mapping tool. The check sends the boundary coordinates to EPA’s map service.</p>
+<label>Field boundary GeoJSON<textarea id="field-boundary" rows="3" maxlength="12000" spellcheck="false"></textarea></label>
+<p style="margin-top:10px"><button id="check-field" class="button" type="button">Check field boundary</button></p>
+<p id="spatial-result" class="small" role="status"></p>
+</details>
 <details class="screen-only" id="pula-research">
 <summary>Browse the EPA Kentucky PULA snapshot</summary>
 <p class="small">This EPA research view lists records tagged for Kentucky. Use the live map for field boundaries, the application month and the official bulletin.</p>
@@ -109,6 +116,7 @@
 <select id="method" name="method"><option value="">Choose ground or aerial</option><option value="ground">Ground</option><option value="aerial">Aerial</option></select>
 <p id="method-hint" class="small" aria-live="polite">Select a method to record its downwind buffer.</p>
 </div>
+<div class="note small" id="label-finding" aria-live="polite"></div>
 <div id="method-inputs"></div>
 <div class="grid">
 <label>Runoff/erosion points required<input type="number" min="0" step="any" name="points" placeholder="Leave blank until sourced"></label>
@@ -281,7 +289,7 @@ function renderReport() {
     ["Field location",value("location")],["Application month",value("month")],["Crop",value("crop")],
     ["Exact product",value("product")],["EPA registration number",value("registration")],
     ["PULA finding",pula === "Unverified" || (checked && bulletin) ? pula : pula + " · date or bulletin reference missing"],
-    ["Date checked",checked],["PULA details",value("pulaDetails")],["Bulletin reference",bulletin],
+    ["EPA research check",fieldResearch?.message],["Sourced label finding",labelSummary(value("registration"),method)],["Date checked",checked],["PULA details",value("pulaDetails")],["Bulletin reference",bulletin],
     ["Application method",methods[method]],["Downwind buffer status",status],
     ["Downwind buffer distance",distance === "" ? "" : distance + " ft"],
     ["Buffer source and conditions",value(method + "Source")],
@@ -300,7 +308,7 @@ function route() {
   }
   if (selected === "products") loadCatalog();
 }
-function syncField() { updateMethod(); renderReport(); }
+function syncField() { updateMethod(); renderFieldResearch(); renderReport(); }
 for (const id of ["weed","query","type","rating"]) {
   get(id).addEventListener("input",renderGuide);
 }
@@ -333,6 +341,148 @@ async function fetchSnapshot(filename) {
   return fetch("https://raw.githubusercontent.com/danieham-97/HerbicideTool/epa-data/" + filename,
     {signal:AbortSignal.timeout(30000)});
 }
+const fieldLayer = "https://blt.epa.gov/arcgis/rest/services/BLT/PesticideUsageLimitationAreasSplit/MapServer/0/query";
+const engeniaLabel = "https://www3.epa.gov/pesticides/chem_search/ppls/007969-00507-20260206.pdf";
+let fieldResearch;
+let fieldRequest;
+
+function readBoundary(raw) {
+  let polygon;
+  try { polygon = JSON.parse(raw); }
+  catch { throw new Error("Paste a valid GeoJSON Polygon or Feature with a Polygon geometry."); }
+  if (polygon?.type === "Feature") polygon = polygon.geometry;
+  const ring = polygon?.coordinates?.[0];
+  if (polygon?.type !== "Polygon" || polygon.coordinates.length !== 1 ||
+      !Array.isArray(ring) || ring.length < 4 || ring.length > 150 ||
+      !ring.every(point => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite) &&
+        point[0] >= -89.7 && point[0] <= -81.8 && point[1] >= 36.4 && point[1] <= 39.3)) {
+    throw new Error("Use one Kentucky field boundary with 4–150 longitude/latitude points and no interior rings.");
+  }
+  if (ring[0][0] !== ring.at(-1)[0] || ring[0][1] !== ring.at(-1)[1]) {
+    throw new Error("The first and last coordinates must be identical.");
+  }
+  const area = ring.slice(1).reduce((sum, point, i) => sum +
+    ring[i][0] * point[1] - point[0] * ring[i][1], 0);
+  if (Math.abs(area) < 1e-12) throw new Error("The boundary must enclose an area.");
+  return area > 0 ? [...ring].reverse() : ring;
+}
+
+async function queryPublicJSON(url, options) {
+  const response = await fetch(url, options);
+  if (!response.ok) throw new Error("EPA service unavailable");
+  return response.json();
+}
+
+function renderLabelFinding(reg, method) {
+  const result = get("label-finding");
+  result.replaceChildren();
+  if (!reg || !method) {
+    result.textContent = "Enter the exact EPA registration and select a method to see label findings.";
+    return;
+  }
+  const url = "https://ordspub.epa.gov/ords/pesticides/f?p=PPLS:102:::NO::P102_REG_NUM:" + encodeURIComponent(reg);
+  if (reg !== "7969-507") {
+    result.append(node("p","Method-specific buffer and runoff points have not been verified for this registration."),
+      officialLink("Find the exact EPA label",url));
+    return;
+  }
+  result.append(node("p","Engenia · EPA 7969-507 · EPA label accepted February 6, 2026"));
+  result.append(node("p",labelSummary(reg,method)),
+    officialLink("EPA label · " + (method === "aerial" ? "application equipment" : "spray drift and runoff conditions"), engeniaLabel + (method === "aerial" ? "#page=23" : "#page=29")));
+  result.append(node("p","Confirm the exact container label, Kentucky supplemental labeling, and the official bulletin for this field and application month before recording applicable values.","muted"));
+}
+
+function labelSummary(reg,method) {
+  if (reg !== "7969-507" || !method) return "";
+  return method === "aerial"
+    ? "Engenia EPA label, February 6, 2026: aerial application is prohibited."
+    : "Engenia EPA label, February 6, 2026, dicamba-tolerant cotton and soybean uses: 240 ft starting downwind buffer. The label lists 3 runoff/erosion points outside a PULA and 6 inside specific PULAs, subject to applicability and relief. Confirm the official bulletin and supplemental labeling.";
+}
+
+function fieldKey() {
+  return [value("registration"),value("month"),value("method"),get("field-boundary").value].join("|");
+}
+
+function renderFieldResearch() {
+  const result = get("spatial-result");
+  if (fieldRequest && fieldRequest.key !== fieldKey()) {
+    fieldRequest.controller.abort();
+    fieldRequest = undefined;
+    get("check-field").disabled = false;
+  }
+  if (fieldResearch?.key !== fieldKey()) fieldResearch = undefined;
+  if (!fieldRequest && !fieldResearch) {
+    result.textContent = "Enter a boundary, registration, application month and method to check the public EPA research layers.";
+  }
+  renderLabelFinding(value("registration"),value("method"));
+}
+
+get("check-field").addEventListener("click",async () => {
+  const reg = value("registration");
+  const month = value("month");
+  if (!/^\d{1,6}-\d{1,5}(?:-\d{1,6})?$/.test(reg) || !month || !value("method")) {
+    get("spatial-result").textContent = "Enter a valid EPA registration number, application month and method.";
+    return;
+  }
+  let ring;
+  try { ring = readBoundary(get("field-boundary").value); }
+  catch (error) { get("spatial-result").textContent = error.message; return; }
+  fieldResearch = undefined;
+  const controller = new AbortController();
+  const request = {key:fieldKey(),controller};
+  fieldRequest = request;
+  const signal = AbortSignal.any([controller.signal,AbortSignal.timeout(25000)]);
+  const status = get("spatial-result");
+  status.textContent = "Checking EPA’s geometry and published limitations…";
+  get("check-field").disabled = true;
+  const geometry = new URLSearchParams({
+    f:"json",where:"1=1",geometry:JSON.stringify({rings:[ring],spatialReference:{wkid:4326}}),
+    geometryType:"esriGeometryPolygon",inSR:"4326",spatialRel:"esriSpatialRelIntersects",
+    outFields:"intersected_pula_ids",returnGeometry:"false"
+  });
+  try {
+    const [spatial, snapshot] = await Promise.all([
+      queryPublicJSON(fieldLayer,{method:"POST",body:geometry,signal}),
+      fetchSnapshot("pulas.json").then(response => {
+        if (!response.ok) throw new Error("EPA snapshot unavailable");
+        return response.json();
+      })
+    ]);
+    if (!Array.isArray(spatial.features) || spatial.exceededTransferLimit || spatial.error ||
+        !Array.isArray(snapshot.records) || typeof snapshot.retrieved !== "string") {
+      throw new Error("Incomplete EPA response");
+    }
+    const ids = new Set();
+    for (const feature of spatial.features) {
+      const list = feature.attributes?.intersected_pula_ids;
+      if (typeof list !== "string" || !/^\d+(?:,\s*\d+)*$/.test(list)) throw new Error("Unknown EPA PULA IDs");
+      for (const id of list.split(",")) ids.add(Number(id.trim()));
+    }
+    const matches = snapshot.records.flatMap(area => {
+      if (!ids.has(area.id) || typeof area.effective !== "string" || area.effective.slice(0,7) > month) return [];
+      if (!Array.isArray(area.limitations)) throw new Error("Incomplete EPA limitations");
+      return area.limitations.filter(item => item.reg === reg)
+        .map(item=>({id:area.id,name:area.name,code:item.code}));
+    });
+    if (fieldRequest !== request) return;
+    const message = matches.length
+      ? "Potential PULA overlap in EPA’s public layers: " + matches.map(item=>[item.name,"PULA " + item.id,item.code].filter(Boolean).join(" · ")).join("; ")
+      : "No exact registration match in this research query. Field status is unverified; check the official EPA bulletin.";
+    const sourceDate = " Kentucky limitation snapshot retrieved " + snapshot.retrieved.slice(0,10) + ".";
+    fieldResearch = {key:request.key,message:message + sourceDate};
+    status.textContent = message + (matches.length ? ". Check the official bulletin for the selected month." : "") + sourceDate;
+  } catch {
+    if (fieldRequest !== request) return;
+    status.textContent = "The public EPA layers could not complete this lookup. Open the official map to confirm field status.";
+  } finally {
+    if (fieldRequest === request) {
+      fieldRequest = undefined;
+      get("check-field").disabled = false;
+      renderReport();
+    }
+  }
+});
+
 let pulaSnapshot;
 function renderPulaResearch() {
   if (!pulaSnapshot) return;
