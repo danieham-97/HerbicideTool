@@ -327,6 +327,12 @@ get("show-map").addEventListener("click",() => {
   get("show-map").textContent = map.hidden ? "Show map here" : "Hide map";
   get("show-map").setAttribute("aria-expanded",String(!map.hidden));
 });
+async function fetchSnapshot(filename) {
+  const local = await fetch("./" + filename, {signal:AbortSignal.timeout(30000)});
+  if (local.ok || local.status !== 404 || location.hostname !== "danieham-97.github.io") return local;
+  return fetch("https://raw.githubusercontent.com/danieham-97/HerbicideTool/epa-data/" + filename,
+    {signal:AbortSignal.timeout(30000)});
+}
 let pulaSnapshot;
 function renderPulaResearch() {
   if (!pulaSnapshot) return;
@@ -357,7 +363,7 @@ get("pula-research").addEventListener("toggle",async () => {
     if (embedded) {
       payload = JSON.parse(embedded.textContent);
     } else {
-      const result = await fetch("./pulas.json", {signal:AbortSignal.timeout(15000)});
+      const result = await fetchSnapshot("pulas.json");
       if (!result.ok) throw new Error("EPA snapshot unavailable");
       payload = await result.json();
     }
@@ -479,7 +485,7 @@ async function loadCatalog() {
       const bytes = Uint8Array.from(atob(embedded.textContent),character=>character.charCodeAt(0));
       payload = await readCatalogFile(new Blob([bytes]).stream(), true);
     } else {
-      const response = await fetch("./catalog.json.gz", {signal:AbortSignal.timeout(15000)});
+      const response = await fetchSnapshot("catalog.json.gz");
       if (!response.ok) throw new Error("EPA catalog temporarily unavailable");
       payload = await readCatalogFile(response.body, true);
     }

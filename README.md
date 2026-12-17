@@ -33,4 +33,4 @@ python3 -m http.server --bind 127.0.0.1 --directory site 8000
 
 ## GitHub Pages
 
-Set the Pages publishing source to **GitHub Actions**. The workflow runs on pushes to `main`, weekly, and on manual dispatch. Each successful build publishes an offline GitHub Release, including while Pages is disabled. A failed source fetch or validation leaves the previous release and deployment available. The repository root redirects to the app for branch-based deployments; branch publishing does not run the refresh pipeline.
+Set the Pages publishing source to **GitHub Actions**. The workflow runs on pushes to `main`, weekly, and on manual dispatch. Each successful build publishes an offline GitHub Release, including while Pages is disabled. A failed source fetch or validation leaves the previous release and deployment available. If Pages publishes from the root of `main`, the root redirects to the app. In that mode the app reads the validated snapshots from the `epa-data` branch, which the workflow updates after a successful refresh.

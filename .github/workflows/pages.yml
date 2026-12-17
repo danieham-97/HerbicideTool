@@ -30,6 +30,14 @@ jobs:
         with:
           name: Kentucky-Herbicide-Tool-Offline
           path: site/Kentucky-Herbicide-Tool-Offline.html
+      - name: Upload EPA data snapshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: epa-data
+          path: |
+            site/catalog.json.gz
+            site/pulas.json
+          if-no-files-found: error
       - name: Upload website
         uses: actions/upload-pages-artifact@v4
         with:
@@ -43,6 +51,32 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: Kentucky-Herbicide-Tool-Offline
+      - uses: actions/download-artifact@v4
+        with:
+          name: epa-data
+          path: epa-data
+      - name: Publish EPA snapshots for branch-based Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          snapshots="$PWD/epa-data"
+          gh auth setup-git --hostname github.com
+          mkdir data-repo
+          cd data-repo
+          git init --initial-branch=epa-data
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          remote_ref="$(git ls-remote --heads origin refs/heads/epa-data)"
+          if [ -n "$remote_ref" ]; then
+            git fetch --depth=1 origin refs/heads/epa-data
+            git checkout -B epa-data FETCH_HEAD
+          fi
+          cp "$snapshots/catalog.json.gz" "$snapshots/pulas.json" .
+          git add catalog.json.gz pulas.json
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Refresh validated EPA data from run $GITHUB_RUN_ID"
+            git push origin HEAD:refs/heads/epa-data
+          fi
       - name: Publish the validated offline snapshot
         env:
           GH_TOKEN: ${{ github.token }}
