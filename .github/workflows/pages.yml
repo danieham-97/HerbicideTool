@@ -24,6 +24,7 @@ jobs:
           python3 scripts/refresh_blt.py
           gzip -n -f site/catalog.json
           python3 scripts/offline.py
+          python3 scripts/verify_build.py
       - name: Upload offline tool
         uses: actions/upload-artifact@v4
         with:
@@ -33,6 +34,29 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: site
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Kentucky-Herbicide-Tool-Offline
+      - name: Publish the validated offline snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="snapshot-${GITHUB_RUN_ID}"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "This run already published its snapshot."
+          else
+            gh release create "$tag" Kentucky-Herbicide-Tool-Offline.html \
+              --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+              --title "Kentucky Herbicide Tool · $(date -u +%Y-%m-%d)" \
+              --notes "Download the HTML file and open it in a browser. It contains the EPA PPIS catalog, APPRIL label links and Kentucky PULA research records fetched for this run."
+          fi
   deploy:
     needs: build
     runs-on: ubuntu-latest
@@ -43,10 +67,25 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Enable Pages if the repository permits it
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
+      - name: Check whether GitHub Pages is enabled
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if response=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.build_type' 2>&1); then
+            if [ "$response" = workflow ]; then
+              echo "enabled=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "::notice::Set the Pages publishing source to GitHub Actions to deploy the website."
+            fi
+          elif [[ "$response" == *"HTTP 404"* ]]; then
+            echo "::notice::Pages is disabled. The validated HTML is still published in Releases."
+          else
+            printf '%s\n' "$response" >&2
+            exit 1
+          fi
       - name: Deploy website
+        if: steps.pages.outputs.enabled == 'true'
         id: deployment
         uses: actions/deploy-pages@v4

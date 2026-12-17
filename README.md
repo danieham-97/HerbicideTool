@@ -15,6 +15,10 @@ The information architecture follows [What's on Your Seed? v2](https://bzbradfor
 
 A public PULA research record is never used to infer field overlap, application permission, buffer distance, or runoff points. Those require the correct product, location, application date and the governing source. Automating field determinations requires a named reviewer and validation against official bulletins.
 
+## Use the tool
+
+[Download the latest offline build](https://github.com/danieham-97/HerbicideTool/releases/latest/download/Kentucky-Herbicide-Tool-Offline.html) and open it in a browser. It contains the guide, the EPA product catalog and Kentucky PULA research records from the dated snapshot. Re-download to get the latest successful refresh. The official EPA map, bulletins and labels require an internet connection.
+
 ## Run locally
 
 The hosted site and successful Actions runs provide an offline HTML download with the latest published snapshots embedded. Open `site/index.html` directly for the guide and worksheet. To serve the full catalog locally, run the commands below at the repository root. The downloaded JSON gzip can also be imported in the EPA products tab when using the offline HTML.
@@ -29,4 +33,4 @@ python3 -m http.server --bind 127.0.0.1 --directory site 8000
 
 ## GitHub Pages
 
-Set the Pages publishing source to **GitHub Actions**. The Pages workflow runs on pushes to `main`, weekly, and on manual dispatch. A failed source fetch or schema validation stops publication, retaining the previous deployed site. The repository root redirects to the app for branch-based deployments; branch publishing does not run the refresh pipeline.
+Set the Pages publishing source to **GitHub Actions**. The workflow runs on pushes to `main`, weekly, and on manual dispatch. Each successful build publishes an offline GitHub Release, including while Pages is disabled. A failed source fetch or validation leaves the previous release and deployment available. The repository root redirects to the app for branch-based deployments; branch publishing does not run the refresh pipeline.
