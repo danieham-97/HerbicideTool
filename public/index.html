@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Herbicide Product Explorer</title>
+<meta name="description" content="Search EPA-registered herbicide products, see HRAC modes of action, and generate reference labels and reports.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true">🌱</span><div><h1>Herbicide Product Explorer</h1><p>EPA-registered products · HRAC modes of action</p></div></div>
+  <nav id="tabs" aria-label="Sections"></nav>
+</header>
+<div id="banner" role="status"></div>
+<main id="main" tabindex="-1"></main>
+<div id="tray" aria-live="polite"></div>
+<dialog id="dlg"></dialog>
+<footer>
+  <p><strong>Not a substitute for the product label.</strong> The label is the law (FIFRA). Federal registration does not mean a product is registered or approved in your state, so confirm with your state lead agency. This tool is independent and is not affiliated with or endorsed by the EPA.</p>
+</footer>
+<div id="print-root"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

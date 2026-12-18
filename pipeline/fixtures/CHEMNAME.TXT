@@ -1,0 +1,11 @@
+PC_CODE,CNAME_TYPE,PC_NAME
+900001,A,Glyphosate isopropylamine salt
+900002,A,Atrazine
+900003,A,S-Metolachlor
+900004,A,Mesotrione
+900005,A,Dicamba diglycolamine salt
+900006,A,Clethodim
+900007,A,Saflufenacil
+900008,A,Imazethapyr
+900009,A,Glufosinate-ammonium
+900010,A,Azoxystrobin

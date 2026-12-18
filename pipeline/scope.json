@@ -1,0 +1,8 @@
+{
+  "ppis_page": "https://www.epa.gov/pesticides/PPISdata",
+  "ppis_zip_pattern": "section.?3|sec.?3|vocab|site|product",
+  "hrac_page": "https://hracglobal.com/tools/2024-hrac-global-herbicide-moa-classification",
+  "type_pattern": "herbicide",
+  "min_products": 500,
+  "min_hrac_actives": 100
+}

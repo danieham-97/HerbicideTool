@@ -1,0 +1,4 @@
+FORM_CODE,FORM_DESC
+L,Liquid
+F,Flowable concentrate
+G,Granular

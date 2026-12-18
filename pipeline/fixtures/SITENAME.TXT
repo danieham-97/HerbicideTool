@@ -1,0 +1,4 @@
+SITE_CODE,SITE_DESC
+1001,Corn (field)
+1002,Soybeans
+1003,Fallow cropland

@@ -1,0 +1,4 @@
+TOX_CODE,TOX_DESC
+2,Category II (Warning)
+3,Category III (Caution)
+4,Category IV
